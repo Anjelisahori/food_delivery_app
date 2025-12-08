@@ -67,7 +67,7 @@ Sigue estos pasos para levantar el proyecto localmente.
 
 Si aún no lo has hecho, clona el repositorio (si aplica).
 ```bash
-git clone [URL_DEL_REPOSITORIO]
+git clone https://github.com/Anjelisahori/food_delivery_app.git
 cd food_delivery_app
 ```
 
