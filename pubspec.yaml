@@ -19,7 +19,9 @@ dependencies:
   path: ^1.8.3
   intl: ^0.18.1
   flutter_rating_bar: ^4.0.1
-  uuid: ^4.3.3 # AÑADIDO: Para generar IDs únicos para el CRUD
+  uuid: ^4.3.3 # Para generar IDs únicos para el CRUD
+  # SOLUCIÓN DB DESKTOP: Necesario para que sqflite funcione en Windows/Linux/macOS
+  sqflite_common_ffi: ^2.3.0 
 
 dev_dependencies:
   flutter_test:

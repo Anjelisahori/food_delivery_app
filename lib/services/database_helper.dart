@@ -67,7 +67,7 @@ class DatabaseHelper {
       )
     ''');
 
-    // Tabla de platillos personalizados (CRUD)
+    // Tabla de platillos personalizados
     await db.execute('''
       CREATE TABLE custom_foods (
         idMeal TEXT PRIMARY KEY,
@@ -115,21 +115,32 @@ class DatabaseHelper {
   // CRUD PLATILLOS PERSONALIZADOS
   // ============================================
 
-  // CREATE: Crear platillo personalizado
   Future<int> createCustomFood(FoodItem food) async {
     final db = await database;
-    final foodWithTimestamp = food.toJson()
-      ..['createdAt'] = DateTime.now().toIso8601String()
-      ..['isCustom'] = 1;
+    final foodData = {
+      'idMeal': food.idMeal,
+      'strMeal': food.strMeal,
+      'strCategory': food.strCategory,
+      'strArea': food.strArea,
+      'strInstructions': food.strInstructions,
+      'strMealThumb': food.strMealThumb,
+      'strTags': food.strTags,
+      'strYoutube': food.strYoutube,
+      'price': food.price,
+      'rating': food.rating,
+      'reviewCount': food.reviewCount,
+      'preparationTime': food.preparationTime,
+      'isCustom': 1,
+      'createdAt': DateTime.now().toIso8601String(),
+    };
     
     return await db.insert(
       'custom_foods',
-      foodWithTimestamp,
+      foodData,
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 
-  // READ: Obtener todos los platillos personalizados
   Future<List<FoodItem>> getAllCustomFoods() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query(
@@ -142,7 +153,6 @@ class DatabaseHelper {
     });
   }
 
-  // READ: Obtener un platillo personalizado por ID
   Future<FoodItem?> getCustomFood(String idMeal) async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query(
@@ -157,18 +167,32 @@ class DatabaseHelper {
     return null;
   }
 
-  // UPDATE: Actualizar platillo personalizado
   Future<int> updateCustomFood(FoodItem food) async {
     final db = await database;
+    final foodData = {
+      'idMeal': food.idMeal,
+      'strMeal': food.strMeal,
+      'strCategory': food.strCategory,
+      'strArea': food.strArea,
+      'strInstructions': food.strInstructions,
+      'strMealThumb': food.strMealThumb,
+      'strTags': food.strTags,
+      'strYoutube': food.strYoutube,
+      'price': food.price,
+      'rating': food.rating,
+      'reviewCount': food.reviewCount,
+      'preparationTime': food.preparationTime,
+      'isCustom': 1,
+    };
+    
     return await db.update(
       'custom_foods',
-      food.toJson(),
+      foodData,
       where: 'idMeal = ?',
       whereArgs: [food.idMeal],
     );
   }
 
-  // DELETE: Eliminar platillo personalizado
   Future<int> deleteCustomFood(String idMeal) async {
     final db = await database;
     return await db.delete(
@@ -182,17 +206,32 @@ class DatabaseHelper {
   // CRUD FAVORITOS
   // ============================================
 
-  // CREATE: Agregar a favoritos
   Future<int> addToFavorites(FoodItem food) async {
     final db = await database;
+    final foodData = {
+      'idMeal': food.idMeal,
+      'strMeal': food.strMeal,
+      'strCategory': food.strCategory,
+      'strArea': food.strArea,
+      'strInstructions': food.strInstructions,
+      'strMealThumb': food.strMealThumb,
+      'strTags': food.strTags,
+      'strYoutube': food.strYoutube,
+      'price': food.price,
+      'rating': food.rating,
+      'reviewCount': food.reviewCount,
+      'preparationTime': food.preparationTime,
+      'isFavorite': 1,
+      'isCustom': food.isCustom ? 1 : 0,
+    };
+    
     return await db.insert(
       'favorites',
-      food.copyWith(isFavorite: true).toJson(),
+      foodData,
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 
-  // READ: Obtener todos los favoritos
   Future<List<FoodItem>> getFavorites() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('favorites');
@@ -202,7 +241,6 @@ class DatabaseHelper {
     });
   }
 
-  // DELETE: Eliminar de favoritos
   Future<int> removeFromFavorites(String idMeal) async {
     final db = await database;
     return await db.delete(
@@ -212,7 +250,6 @@ class DatabaseHelper {
     );
   }
 
-  // READ: Verificar si está en favoritos
   Future<bool> isFavorite(String idMeal) async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query(
@@ -227,7 +264,6 @@ class DatabaseHelper {
   // CRUD CARRITO
   // ============================================
 
-  // CREATE/UPDATE: Agregar al carrito o actualizar cantidad
   Future<int> addToCart(FoodItem food, int quantity) async {
     final db = await database;
     
@@ -246,15 +282,31 @@ class DatabaseHelper {
         whereArgs: [food.idMeal],
       );
     } else {
+      final foodData = {
+        'idMeal': food.idMeal,
+        'strMeal': food.strMeal,
+        'strCategory': food.strCategory,
+        'strArea': food.strArea,
+        'strInstructions': food.strInstructions,
+        'strMealThumb': food.strMealThumb,
+        'strTags': food.strTags,
+        'strYoutube': food.strYoutube,
+        'price': food.price,
+        'rating': food.rating,
+        'reviewCount': food.reviewCount,
+        'preparationTime': food.preparationTime,
+        'cartQuantity': quantity,
+        'isCustom': food.isCustom ? 1 : 0,
+      };
+      
       return await db.insert(
         'cart',
-        food.copyWith(cartQuantity: quantity).toJson(),
+        foodData,
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
     }
   }
 
-  // READ: Obtener todos los items del carrito
   Future<List<FoodItem>> getCartItems() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('cart');
@@ -264,7 +316,6 @@ class DatabaseHelper {
     });
   }
 
-  // UPDATE: Actualizar cantidad en el carrito
   Future<int> updateCartQuantity(String idMeal, int quantity) async {
     final db = await database;
     
@@ -280,7 +331,6 @@ class DatabaseHelper {
     );
   }
 
-  // DELETE: Eliminar del carrito
   Future<int> removeFromCart(String idMeal) async {
     final db = await database;
     return await db.delete(
@@ -290,13 +340,11 @@ class DatabaseHelper {
     );
   }
 
-  // DELETE: Limpiar todo el carrito
   Future<int> clearCart() async {
     final db = await database;
     return await db.delete('cart');
   }
 
-  // READ: Obtener total del carrito
   Future<double> getCartTotal() async {
     final cartItems = await getCartItems();
     double total = 0.0;
@@ -308,14 +356,12 @@ class DatabaseHelper {
     return total;
   }
 
-  // READ: Obtener cantidad de items en el carrito
   Future<int> getCartItemCount() async {
     final db = await database;
     final result = await db.rawQuery('SELECT SUM(cartQuantity) as total FROM cart');
     return result[0]['total'] as int? ?? 0;
   }
 
-  // Cerrar base de datos
   Future<void> close() async {
     final db = await database;
     db.close();

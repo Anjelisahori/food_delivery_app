@@ -13,7 +13,7 @@ class FoodItem {
   int preparationTime;
   bool isFavorite;
   int cartQuantity;
-  bool isCustom; // Para identificar platillos creados por el usuario
+  bool isCustom;
 
   FoodItem({
     required this.idMeal,
@@ -73,21 +73,25 @@ class FoodItem {
 
   factory FoodItem.fromDatabase(Map<String, dynamic> map) {
     return FoodItem(
-      idMeal: map['idMeal'],
-      strMeal: map['strMeal'],
+      idMeal: map['idMeal'] ?? '',
+      strMeal: map['strMeal'] ?? 'Desconocido',
       strCategory: map['strCategory'],
       strArea: map['strArea'],
       strInstructions: map['strInstructions'],
-      strMealThumb: map['strMealThumb'],
+      strMealThumb: map['strMealThumb'] ?? '',
       strTags: map['strTags'],
       strYoutube: map['strYoutube'],
-      price: map['price'],
-      rating: map['rating'],
-      reviewCount: map['reviewCount'],
-      preparationTime: map['preparationTime'],
-      isFavorite: map['isFavorite'] == 1,
+      price: (map['price'] ?? 0.0) is int 
+          ? (map['price'] as int).toDouble() 
+          : (map['price'] ?? 0.0),
+      rating: (map['rating'] ?? 4.5) is int
+          ? (map['rating'] as int).toDouble()
+          : (map['rating'] ?? 4.5),
+      reviewCount: map['reviewCount'] ?? 0,
+      preparationTime: map['preparationTime'] ?? 30,
+      isFavorite: (map['isFavorite'] ?? 0) == 1,
       cartQuantity: map['cartQuantity'] ?? 0,
-      isCustom: map['isCustom'] == 1,
+      isCustom: (map['isCustom'] ?? 0) == 1,
     );
   }
 

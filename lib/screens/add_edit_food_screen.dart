@@ -23,7 +23,6 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
 
   final TextEditingController _priceController = TextEditingController();
 
-  // Definiciones de estilo de Input
   final InputDecoration _inputDecoration = InputDecoration(
     filled: true,
     fillColor: Colors.grey.shade50,
@@ -40,7 +39,7 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
     final food = widget.foodToEdit;
     _strMeal = food?.strMeal ?? '';
     _strCategory = food?.strCategory ?? 'Miscellaneous';
-    _strMealThumb = food?.strMealThumb ?? 'https://www.themealdb.com/images/category/miscellaneous.png'; // Valor por defecto para evitar errores
+    _strMealThumb = food?.strMealThumb ?? 'https://www.themealdb.com/images/category/miscellaneous.png';
     _price = food?.price ?? 50000.0;
     _strInstructions = food?.strInstructions ?? 'Hecho con ingredientes frescos y seleccionados.';
     
@@ -48,8 +47,6 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
   }
   
   String _formatPrice(double price) {
-    // Formatea el precio para mostrarlo sin símbolos, asumiendo el formato base (ej: 50000)
-    // Usamos .round() ya que los precios en este app son enteros.
     return NumberFormat.currency(locale: 'es_PE', symbol: '', decimalDigits: 0).format(price.round()).trim();
   }
   
@@ -59,11 +56,10 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
     super.dispose();
   }
 
-  void _saveFood() {
+  Future<void> _saveFood() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
 
-      // Crea el objeto FoodItem.
       final newFood = (widget.foodToEdit != null)
           ? widget.foodToEdit!.copyWith(
               strMeal: _strMeal,
@@ -72,39 +68,45 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
               strInstructions: _strInstructions,
               price: _price,
               isCustom: true,
-              // Mantener rating/reviews si no se editan
-              rating: widget.foodToEdit!.rating,
-              reviewCount: widget.foodToEdit!.reviewCount,
-              preparationTime: widget.foodToEdit!.preparationTime,
             )
           : FoodItem(
-              idMeal: '', // El ID se generará en el provider si es nuevo
+              idMeal: '',
               strMeal: _strMeal,
               strCategory: _strCategory,
               strInstructions: _strInstructions,
               strMealThumb: _strMealThumb,
               price: _price,
               isCustom: true,
-              // Valores por defecto
               rating: 4.5,
               reviewCount: 1,
               preparationTime: 20,
             );
 
       final provider = Provider.of<FoodProvider>(context, listen: false);
-      if (widget.foodToEdit != null) {
-        provider.editCustomFood(newFood);
-      } else {
-        provider.addCustomFood(newFood);
-      }
+      
+      try {
+        if (widget.foodToEdit != null) {
+          await provider.editCustomFood(newFood);
+        } else {
+          await provider.addCustomFood(newFood);
+        }
 
-      Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${widget.foodToEdit != null ? 'Platillo actualizado' : 'Platillo creado'} con éxito.'),
-          backgroundColor: Colors.pink.shade600,
-        ),
-      );
+        Navigator.of(context).pop(true);
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${widget.foodToEdit != null ? 'Platillo actualizado' : 'Platillo creado'} con éxito.'),
+            backgroundColor: Colors.pink.shade600,
+          ),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.red.shade600,
+          ),
+        );
+      }
     }
   }
 
@@ -113,7 +115,10 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
     final isEditing = widget.foodToEdit != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Editar Platillo' : 'Crear Nuevo Platillo', style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
+        title: Text(
+          isEditing ? 'Editar Platillo' : 'Crear Nuevo Platillo',
+          style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)
+        ),
         backgroundColor: Colors.white,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black87),
@@ -190,14 +195,12 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
                   if (value == null || value.isEmpty) {
                     return 'Por favor, ingresa un precio.';
                   }
-                  // Validar que sea un número (ignorando símbolos de formato)
                   if (double.tryParse(value.replaceAll(RegExp(r'[^\d.]'), '')) == null) {
                     return 'Por favor, ingresa un número válido.';
                   }
                   return null;
                 },
                 onChanged: (value) {
-                  // Actualizar el valor interno
                   final cleanValue = double.tryParse(value.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
                   _price = cleanValue;
                 },

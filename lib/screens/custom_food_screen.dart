@@ -17,23 +17,24 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
   @override
   void initState() {
     super.initState();
-    // Asegura que los platillos personalizados se carguen al entrar a la pantalla
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<FoodProvider>(context, listen: false).loadCustomFoods();
+      _loadCustomFoods();
     });
   }
 
-  void _navigateToAddEdit({FoodItem? food}) {
-    // MODIFICADO: Añadida la recarga de la lista al volver
-    Navigator.push(
+  Future<void> _loadCustomFoods() async {
+    await Provider.of<FoodProvider>(context, listen: false).loadCustomFoods();
+  }
+
+  void _navigateToAddEdit({FoodItem? food}) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => AddEditFoodScreen(foodToEdit: food),
       ),
-    ).then((_) {
-      // Recargar la lista al volver de la pantalla de adición/edición
-      Provider.of<FoodProvider>(context, listen: false).loadCustomFoods();
-    });
+    );
+    // Recargar la lista después de volver
+    await _loadCustomFoods();
   }
 
   void _confirmDelete(BuildContext context, FoodItem food) {
@@ -51,10 +52,10 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
           ),
           TextButton(
             child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
-            onPressed: () {
-              Provider.of<FoodProvider>(context, listen: false)
-                  .removeCustomFood(food.idMeal);
+            onPressed: () async {
               Navigator.of(ctx).pop();
+              await Provider.of<FoodProvider>(context, listen: false)
+                  .removeCustomFood(food.idMeal);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('${food.strMeal} eliminado.'),
@@ -84,77 +85,78 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
           ),
         ],
       ),
-      body: Consumer<FoodProvider>(
-        builder: (context, provider, child) {
-          if (provider.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: RefreshIndicator(
+        onRefresh: _loadCustomFoods,
+        child: Consumer<FoodProvider>(
+          builder: (context, provider, child) {
+            if (provider.isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-          if (provider.customFoods.isEmpty) {
-            // Diseño de estado vacío
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.restaurant_menu_outlined,
-                      size: 100,
-                      color: Colors.grey.shade300,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'No has creado ningún platillo',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.grey.shade600,
+            if (provider.customFoods.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.restaurant_menu_outlined,
+                        size: 100,
+                        color: Colors.grey.shade300,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Usa el botón "+" para crear tu primer platillo o edita tus favoritos.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey.shade400,
+                      const SizedBox(height: 16),
+                      Text(
+                        'No has creado ningún platillo',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey.shade600,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 32),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () => _navigateToAddEdit(),
-                        icon: const Icon(Icons.add),
-                        label: const Text('Crear Nuevo Platillo'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.pink.shade600,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Usa el botón "+" para crear tu primer platillo personalizado.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey.shade400,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 32),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () => _navigateToAddEdit(),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Crear Nuevo Platillo'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.pink.shade600,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            );
-          }
+              );
+            }
 
-          // Diseño para mostrar la lista de platillos creados con opciones de Editar y Eliminar
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: provider.customFoods.length,
-            itemBuilder: (context, index) {
-              final food = provider.customFoods[index];
-              return _buildCustomFoodItem(context, food);
-            },
-          );
-        },
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: provider.customFoods.length,
+              itemBuilder: (context, index) {
+                final food = provider.customFoods[index];
+                return _buildCustomFoodItem(context, food);
+              },
+            );
+          },
+        ),
       ),
     );
   }
@@ -170,7 +172,6 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
         padding: const EdgeInsets.all(8.0),
         child: Row(
           children: [
-            // Imagen del Platillo
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: CachedNetworkImage(
@@ -187,7 +188,6 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
             ),
             const SizedBox(width: 12),
             
-            // Información del Platillo
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,13 +219,11 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
               ),
             ),
             
-            // Botón Editar
             IconButton(
               icon: const Icon(Icons.edit, color: Colors.blue),
               onPressed: () => _navigateToAddEdit(food: food),
             ),
             
-            // Botón Eliminar
             IconButton(
               icon: const Icon(Icons.delete, color: Colors.red),
               onPressed: () => _confirmDelete(context, food),

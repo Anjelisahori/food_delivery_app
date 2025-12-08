@@ -7,14 +7,14 @@ import '../services/database_helper.dart';
 class FoodProvider with ChangeNotifier {
   final ApiService _apiService = ApiService();
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
-  final Uuid _uuid = const Uuid(); // Para generar IDs únicos
+  final Uuid _uuid = const Uuid();
 
   List<Category> _categories = [];
   List<FoodItem> _foods = [];
   List<FoodItem> _favorites = [];
   List<FoodItem> _cartItems = [];
   List<FoodItem> _searchResults = [];
-  List<FoodItem> _customFoods = []; // Estado para platillos personalizados
+  List<FoodItem> _customFoods = [];
   
   String _selectedCategory = 'Chicken';
   bool _isLoading = false;
@@ -28,7 +28,7 @@ class FoodProvider with ChangeNotifier {
   List<FoodItem> get favorites => _favorites;
   List<FoodItem> get cartItems => _cartItems;
   List<FoodItem> get searchResults => _searchResults;
-  List<FoodItem> get customFoods => _customFoods; // Getter para CRUD
+  List<FoodItem> get customFoods => _customFoods;
 
   String get selectedCategory => _selectedCategory;
   bool get isLoading => _isLoading;
@@ -36,16 +36,14 @@ class FoodProvider with ChangeNotifier {
   int get cartItemCount => _cartItemCount;
   double get cartTotal => _cartTotal;
 
-  // Inicializar datos
   Future<void> initialize() async {
     await loadCategories();
     await loadFoods(_selectedCategory);
     await loadFavorites();
     await loadCart();
-    await loadCustomFoods(); // Carga de platillos personalizados
+    await loadCustomFoods();
   }
 
-  // Cargar categorías
   Future<void> loadCategories() async {
     try {
       _isLoading = true;
@@ -62,7 +60,6 @@ class FoodProvider with ChangeNotifier {
     }
   }
 
-  // Cargar comidas por categoría
   Future<void> loadFoods(String category) async {
     try {
       _isLoading = true;
@@ -72,7 +69,6 @@ class FoodProvider with ChangeNotifier {
 
       _foods = await _apiService.getFoodsByCategory(category);
       
-      // Verificar favoritos
       for (var food in _foods) {
         food.isFavorite = await _dbHelper.isFavorite(food.idMeal);
       }
@@ -86,7 +82,6 @@ class FoodProvider with ChangeNotifier {
     }
   }
 
-  // Buscar comidas (incluye platillos personalizados)
   Future<void> searchFoods(String query) async {
     try {
       _isLoading = true;
@@ -96,7 +91,6 @@ class FoodProvider with ChangeNotifier {
       if (query.isEmpty) {
         _searchResults = [];
       } else {
-        // Combinar resultados de la API y platillos personalizados
         final apiResults = await _apiService.searchFoods(query);
         final customResults = _customFoods.where((food) => 
             food.strMeal.toLowerCase().contains(query.toLowerCase()) || 
@@ -105,7 +99,6 @@ class FoodProvider with ChangeNotifier {
         
         _searchResults = [...apiResults, ...customResults];
         
-        // Verificar favoritos
         for (var food in _searchResults) {
           food.isFavorite = await _dbHelper.isFavorite(food.idMeal);
         }
@@ -121,8 +114,6 @@ class FoodProvider with ChangeNotifier {
   }
 
   // CRUD FAVORITOS
-
-  // Cargar favoritos
   Future<void> loadFavorites() async {
     try {
       _favorites = await _dbHelper.getFavorites();
@@ -133,7 +124,6 @@ class FoodProvider with ChangeNotifier {
     }
   }
 
-  // Toggle favorito
   Future<void> toggleFavorite(FoodItem food) async {
     try {
       if (food.isFavorite) {
@@ -146,7 +136,7 @@ class FoodProvider with ChangeNotifier {
         _favorites.add(food.copyWith(isFavorite: true));
       }
       notifyListeners();
-      // Asegurar que la lista de comidas principal también se actualice
+      
       final index = _foods.indexWhere((item) => item.idMeal == food.idMeal);
       if (index != -1) {
         _foods[index].isFavorite = food.isFavorite;
@@ -157,9 +147,7 @@ class FoodProvider with ChangeNotifier {
     }
   }
 
-  // CRUD CARRITO (Lógica confirmada como correcta)
-
-  // Cargar carrito
+  // CRUD CARRITO
   Future<void> loadCart() async {
     try {
       _cartItems = await _dbHelper.getCartItems();
@@ -172,7 +160,6 @@ class FoodProvider with ChangeNotifier {
     }
   }
 
-  // Agregar al carrito
   Future<void> addToCart(FoodItem food, int quantity) async {
     try {
       await _dbHelper.addToCart(food, quantity);
@@ -183,7 +170,6 @@ class FoodProvider with ChangeNotifier {
     }
   }
 
-  // Actualizar cantidad en carrito
   Future<void> updateCartQuantity(String idMeal, int quantity) async {
     try {
       await _dbHelper.updateCartQuantity(idMeal, quantity);
@@ -194,7 +180,6 @@ class FoodProvider with ChangeNotifier {
     }
   }
 
-  // Eliminar del carrito
   Future<void> removeFromCart(String idMeal) async {
     try {
       await _dbHelper.removeFromCart(idMeal);
@@ -205,7 +190,6 @@ class FoodProvider with ChangeNotifier {
     }
   }
 
-  // Limpiar carrito
   Future<void> clearCart() async {
     try {
       await _dbHelper.clearCart();
@@ -216,13 +200,11 @@ class FoodProvider with ChangeNotifier {
     }
   }
 
-  // Incrementar cantidad
   Future<void> incrementQuantity(String idMeal) async {
     final item = _cartItems.firstWhere((item) => item.idMeal == idMeal);
     await updateCartQuantity(idMeal, item.cartQuantity + 1);
   }
 
-  // Decrementar cantidad
   Future<void> decrementQuantity(String idMeal) async {
     final item = _cartItems.firstWhere((item) => item.idMeal == idMeal);
     if (item.cartQuantity > 1) {
@@ -233,8 +215,6 @@ class FoodProvider with ChangeNotifier {
   }
 
   // CRUD PLATILLOS PERSONALIZADOS
-
-  // Cargar platillos personalizados (Read)
   Future<void> loadCustomFoods() async {
     try {
       _isLoading = true;
@@ -249,10 +229,8 @@ class FoodProvider with ChangeNotifier {
     }
   }
   
-  // Agregar platillo personalizado (Create)
   Future<void> addCustomFood(FoodItem food) async {
     try {
-      // Generar un ID único para el nuevo platillo
       final uniqueId = 'custom-${_uuid.v4()}';
       final newFood = food.copyWith(
         idMeal: uniqueId,
@@ -264,29 +242,27 @@ class FoodProvider with ChangeNotifier {
     } catch (e) {
       _errorMessage = e.toString();
       notifyListeners();
+      rethrow;
     }
   }
 
-  // Editar platillo personalizado (Update)
   Future<void> editCustomFood(FoodItem food) async {
     try {
       await _dbHelper.updateCustomFood(food);
       await loadCustomFoods();
-      // Recargar otras listas que puedan contener este platillo
       await loadFavorites();
-      await loadCart(); 
+      await loadCart();
     } catch (e) {
       _errorMessage = e.toString();
       notifyListeners();
+      rethrow;
     }
   }
 
-  // Eliminar platillo personalizado (Delete)
   Future<void> removeCustomFood(String idMeal) async {
     try {
       await _dbHelper.deleteCustomFood(idMeal);
       await loadCustomFoods();
-      // Asegurar que se elimine de todas las tablas
       await _dbHelper.removeFromFavorites(idMeal);
       await _dbHelper.removeFromCart(idMeal);
       await loadFavorites();
@@ -294,6 +270,7 @@ class FoodProvider with ChangeNotifier {
     } catch (e) {
       _errorMessage = e.toString();
       notifyListeners();
+      rethrow;
     }
   }
 }
