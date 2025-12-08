@@ -25,6 +25,20 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  // Nuevo método para manejar la navegación al carrito de forma asíncrona y segura
+  Future<void> _navigateToCart(BuildContext context) async {
+    final provider = Provider.of<FoodProvider>(context, listen: false);
+    
+    // FORZAMOS y ESPERAMOS la recarga completa del carrito antes de navegar
+    // Esto asegura que CartScreen se renderice con los datos más recientes de la DB.
+    await provider.loadCart();
+    
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const CartScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -68,12 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             IconButton(
               icon: const Icon(Icons.shopping_cart, color: Colors.grey),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const CartScreen()),
-                );
-              },
+              onPressed: () => _navigateToCart(context), // USANDO EL NUEVO MÉTODO
             ),
             if (provider.cartItemCount > 0)
               Positioned(
@@ -481,10 +490,8 @@ class _HomeScreenState extends State<HomeScreen> {
               MaterialPageRoute(builder: (context) => const SearchScreen()),
             );
           } else if (index == 2) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const CartScreen()),
-            );
+            // MODIFICADO: Llamamos a la función asíncrona que fuerza la recarga
+            _navigateToCart(context); 
           } else if (index == 3) {
             // Navegación a la nueva pantalla CRUD
             Navigator.push(

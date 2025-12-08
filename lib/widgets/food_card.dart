@@ -161,6 +161,7 @@ class FoodCard extends StatelessWidget {
                   child: IconButton(
                     icon: Icon(
                       food.isFavorite ? Icons.favorite : Icons.favorite_border,
+                      // Mantenido como blanco por contraste en fondo rosa/fucsia
                       color: Colors.white,
                       size: 22,
                     ),
@@ -255,7 +256,8 @@ class FoodCardGrid extends StatelessWidget {
                       padding: EdgeInsets.zero,
                       icon: Icon(
                         food.isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: Colors.pink,
+                        // MODIFICADO: Corazón amarillo/ámbar en fondo blanco
+                        color: food.isFavorite ? Colors.amber.shade700 : Colors.grey,
                         size: 20,
                       ),
                       onPressed: onFavoritePressed,

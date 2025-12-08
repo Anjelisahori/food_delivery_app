@@ -24,12 +24,16 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
   }
 
   void _navigateToAddEdit({FoodItem? food}) {
+    // MODIFICADO: Añadida la recarga de la lista al volver
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => AddEditFoodScreen(foodToEdit: food),
       ),
-    );
+    ).then((_) {
+      // Recargar la lista al volver de la pantalla de adición/edición
+      Provider.of<FoodProvider>(context, listen: false).loadCustomFoods();
+    });
   }
 
   void _confirmDelete(BuildContext context, FoodItem food) {
@@ -87,6 +91,7 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
           }
 
           if (provider.customFoods.isEmpty) {
+            // Diseño de estado vacío
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(32.0),
@@ -140,6 +145,7 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
             );
           }
 
+          // Diseño para mostrar la lista de platillos creados con opciones de Editar y Eliminar
           return ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: provider.customFoods.length,
@@ -164,6 +170,7 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
         padding: const EdgeInsets.all(8.0),
         child: Row(
           children: [
+            // Imagen del Platillo
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: CachedNetworkImage(
@@ -179,6 +186,8 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
               ),
             ),
             const SizedBox(width: 12),
+            
+            // Información del Platillo
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,10 +218,14 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
                 ],
               ),
             ),
+            
+            // Botón Editar
             IconButton(
               icon: const Icon(Icons.edit, color: Colors.blue),
               onPressed: () => _navigateToAddEdit(food: food),
             ),
+            
+            // Botón Eliminar
             IconButton(
               icon: const Icon(Icons.delete, color: Colors.red),
               onPressed: () => _confirmDelete(context, food),

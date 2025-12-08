@@ -5,8 +5,26 @@ import 'package:intl/intl.dart';
 import '../providers/food_provider.dart';
 import '../models/food_item.dart';
 
-class CartScreen extends StatelessWidget {
+// MODIFICADO: Convertido a StatefulWidget para la recarga inicial
+class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
+
+  @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  final double _deliveryFee = 5000.0; // Costo de envío definido
+
+  // NUEVO: Forzamos la recarga del carrito al inicializar la pantalla
+  @override
+  void initState() {
+    super.initState();
+    // Utilizamos WidgetsBinding para asegurar que el contexto está listo
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<FoodProvider>(context, listen: false).loadCart();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -294,7 +312,7 @@ class CartScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 16, color: Colors.grey),
               ),
               Text(
-                formatter.format(5000),
+                formatter.format(_deliveryFee),
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -314,7 +332,7 @@ class CartScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                formatter.format(provider.cartTotal + 5000),
+                formatter.format(provider.cartTotal + _deliveryFee),
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -398,7 +416,7 @@ class CartScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Total: ${formatter.format(provider.cartTotal + 5000)}'),
+              Text('Total: ${formatter.format(provider.cartTotal + _deliveryFee)}'),
               const SizedBox(height: 8),
               Text('Productos: ${provider.cartItemCount}'), // Traducido
               const SizedBox(height: 16),

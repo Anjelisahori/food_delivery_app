@@ -23,13 +23,24 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
 
   final TextEditingController _priceController = TextEditingController();
 
+  // Definiciones de estilo de Input
+  final InputDecoration _inputDecoration = InputDecoration(
+    filled: true,
+    fillColor: Colors.grey.shade50,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide.none,
+    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+  );
+
   @override
   void initState() {
     super.initState();
     final food = widget.foodToEdit;
     _strMeal = food?.strMeal ?? '';
     _strCategory = food?.strCategory ?? 'Miscellaneous';
-    _strMealThumb = food?.strMealThumb ?? '';
+    _strMealThumb = food?.strMealThumb ?? 'https://www.themealdb.com/images/category/miscellaneous.png'; // Valor por defecto para evitar errores
     _price = food?.price ?? 50000.0;
     _strInstructions = food?.strInstructions ?? 'Hecho con ingredientes frescos y seleccionados.';
     
@@ -38,7 +49,8 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
   
   String _formatPrice(double price) {
     // Formatea el precio para mostrarlo sin símbolos, asumiendo el formato base (ej: 50000)
-    return NumberFormat.currency(locale: 'es_PE', symbol: '', decimalDigits: 0).format(price).trim();
+    // Usamos .round() ya que los precios en este app son enteros.
+    return NumberFormat.currency(locale: 'es_PE', symbol: '', decimalDigits: 0).format(price.round()).trim();
   }
   
   @override
@@ -120,9 +132,11 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
+              const Text('Nombre del Platillo', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
+              const SizedBox(height: 8),
               TextFormField(
                 initialValue: _strMeal,
-                decoration: const InputDecoration(labelText: 'Nombre del Platillo'),
+                decoration: _inputDecoration.copyWith(hintText: 'Ej: Hamburguesa de Pollo'),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Por favor, ingresa un nombre.';
@@ -131,9 +145,13 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
                 },
                 onSaved: (value) => _strMeal = value!,
               ),
+              const SizedBox(height: 16),
+
+              const Text('Categoría', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
+              const SizedBox(height: 8),
               TextFormField(
                 initialValue: _strCategory,
-                decoration: const InputDecoration(labelText: 'Categoría (Ej: Postre, Principal, Ensalada)'),
+                decoration: _inputDecoration.copyWith(hintText: 'Ej: Principal, Postre, Ensalada'),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Por favor, ingresa una categoría.';
@@ -142,9 +160,13 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
                 },
                 onSaved: (value) => _strCategory = value ?? 'Miscellaneous',
               ),
+              const SizedBox(height: 16),
+
+              const Text('URL de la Imagen (Thumbnail)', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
+              const SizedBox(height: 8),
               TextFormField(
                 initialValue: _strMealThumb,
-                decoration: const InputDecoration(labelText: 'URL de la Imagen (Thumbnail)'),
+                decoration: _inputDecoration.copyWith(hintText: 'Ej: https://example.com/imagen.jpg'),
                 validator: (value) {
                   if (value == null || value.isEmpty || !Uri.parse(value).isAbsolute) {
                     return 'Por favor, ingresa una URL de imagen válida.';
@@ -153,11 +175,14 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
                 },
                 onSaved: (value) => _strMealThumb = value!,
               ),
+              const SizedBox(height: 16),
+
+              const Text('Precio (Rp)', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _priceController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Precio (Rp)',
+                decoration: _inputDecoration.copyWith(
                   hintText: 'Ej: 50000',
                   prefixText: 'Rp ',
                 ),
@@ -181,9 +206,13 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
                   _price = double.tryParse(cleanValue ?? '0.0') ?? 0.0;
                 },
               ),
+              const SizedBox(height: 16),
+
+              const Text('Instrucciones/Descripción', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
+              const SizedBox(height: 8),
               TextFormField(
                 initialValue: _strInstructions,
-                decoration: const InputDecoration(labelText: 'Instrucciones/Descripción del Platillo'),
+                decoration: _inputDecoration.copyWith(hintText: 'Breve descripción o receta'),
                 maxLines: 4,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -194,6 +223,7 @@ class _AddEditFoodScreenState extends State<AddEditFoodScreen> {
                 onSaved: (value) => _strInstructions = value ?? 'Hecho con ingredientes frescos.',
               ),
               const SizedBox(height: 30),
+              
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(

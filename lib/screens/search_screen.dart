@@ -234,7 +234,8 @@ class _SearchScreenState extends State<SearchScreen> {
                       padding: EdgeInsets.zero,
                       icon: Icon(
                         food.isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: Colors.pink,
+                        // MODIFICADO: Corazón amarillo/ámbar en fondo blanco
+                        color: food.isFavorite ? Colors.amber.shade700 : Colors.grey,
                         size: 18,
                       ),
                       onPressed: () {

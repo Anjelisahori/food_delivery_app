@@ -116,7 +116,8 @@ class _DetailScreenState extends State<DetailScreen> {
                   child: IconButton(
                     icon: Icon(
                       widget.food.isFavorite ? Icons.favorite : Icons.favorite_border,
-                      color: Colors.pink,
+                      // Corazón amarillo/ámbar en fondo blanco (según el arreglo anterior)
+                      color: widget.food.isFavorite ? Colors.amber.shade700 : Colors.grey,
                     ),
                     onPressed: () {
                       provider.toggleFavorite(widget.food);
@@ -322,8 +323,10 @@ class _DetailScreenState extends State<DetailScreen> {
             ),
             Expanded(
               child: ElevatedButton(
-                onPressed: () {
-                  Provider.of<FoodProvider>(context, listen: false)
+                // MODIFICADO: Añadido 'async' y 'await' para asegurar la actualización
+                onPressed: () async {
+                  // Esperamos a que la operación de añadir/actualizar el carrito y recargar los datos del provider finalice.
+                  await Provider.of<FoodProvider>(context, listen: false)
                       .addToCart(widget.food, quantity);
                   
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -335,6 +338,7 @@ class _DetailScreenState extends State<DetailScreen> {
                         label: 'VER', // Traducido
                         textColor: Colors.white,
                         onPressed: () {
+                          // Navegamos de vuelta para ver la Home/Cart
                           Navigator.pop(context);
                         },
                       ),
